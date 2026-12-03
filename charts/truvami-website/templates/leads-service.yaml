@@ -1,0 +1,17 @@
+{{- if .Values.leads.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "truvami-website.leads.fullname" . }}
+  labels:
+    {{- include "truvami-website.leads.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.leads.service.type }}
+  ports:
+    - port: {{ .Values.leads.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "truvami-website.leads.selectorLabels" . | nindent 4 }}
+{{- end }}

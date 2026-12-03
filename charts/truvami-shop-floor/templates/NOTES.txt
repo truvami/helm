@@ -1,0 +1,33 @@
+truvami-shop-floor has been deployed.
+
+Public URL:   {{ include "truvami-shop-floor.url" . }}
+Service:      {{ include "truvami-shop-floor.fullname" . }}:{{ .Values.service.port }} (health: /api/health)
+Keycloak:     {{ .Values.config.keycloak.issuer }} (client {{ .Values.config.keycloak.clientId }})
+Truvami API:  {{ .Values.config.apiUrl }}
+Client IP:    {{ if .Values.config.clientIp.header }}header {{ .Values.config.clientIp.header | lower }}{{ else }}X-Forwarded-For via {{ join ", " .Values.config.clientIp.trustedProxies }}{{ end }}
+
+Keycloak client settings:
+  Valid redirect URI:              {{ include "truvami-shop-floor.url" . }}/api/auth/callback/keycloak
+  Valid post logout redirect URIs: {{ include "truvami-shop-floor.url" . }}/en/auth/signed-out
+                                   {{ include "truvami-shop-floor.url" . }}/de/auth/signed-out
+{{- if and (not .Values.existingSecret) (not (and .Values.secrets.betterAuthSecret .Values.secrets.keycloakClientSecret)) }}
+
+WARNING: secrets.betterAuthSecret and/or secrets.keycloakClientSecret are empty
+  and no existingSecret is set. The pods will not start until both are provided.
+{{- end }}
+{{- if not .Values.imagePullSecrets }}
+
+NOTE: {{ .Values.image.repository }} is a private image. Set imagePullSecrets
+  unless the nodes can already pull from that registry.
+{{- end }}
+{{- if eq (.Values.config.clientIp.header | default "" | lower) "cf-connecting-ip" }}
+
+NOTE: Client IPs are read from cf-connecting-ip. Only Cloudflare may be able to
+  reach the ingress for this host, or clients can choose their own address for
+  the login rate limit.
+{{- end }}
+{{- if not .Values.networkPolicy.enabled }}
+
+NOTE: networkPolicy is disabled. The app must only be reachable through the
+  ingress (see the shop-floor deployment checklist).
+{{- end }}

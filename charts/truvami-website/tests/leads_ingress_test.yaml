@@ -1,0 +1,46 @@
+suite: leads ingress and network policy
+templates:
+  - templates/leads-ingress.yaml
+  - templates/leads-networkpolicy.yaml
+release:
+  name: web
+tests:
+  - it: serves the lead service under a path prefix of the API host
+    template: templates/leads-ingress.yaml
+    set:
+      leads.ingress.enabled: true
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: api.truvami.com
+      - equal:
+          path: spec.rules[0].http.paths[0]
+          value:
+            path: /website
+            pathType: Prefix
+            backend:
+              service:
+                name: web-truvami-website-leads
+                port:
+                  number: 8787
+
+  - it: renders no ingress while the lead service is disabled
+    template: templates/leads-ingress.yaml
+    set:
+      leads.enabled: false
+      leads.ingress.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: allows the service port only from the ingress controller namespace
+    template: templates/leads-networkpolicy.yaml
+    set:
+      leads.networkPolicy.enabled: true
+    asserts:
+      - equal:
+          path: spec.podSelector.matchLabels["app.kubernetes.io/component"]
+          value: leads
+      - equal:
+          path: spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: ingress-nginx
