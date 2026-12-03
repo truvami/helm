@@ -3303,6 +3303,19 @@ entries:
     urls:
     - https://github.com/truvami/helm/releases/download/truvami-seedbox-0.1.0/truvami-seedbox-0.1.0.tgz
     version: 0.1.0
+  truvami-shop-floor:
+  - apiVersion: v2
+    appVersion: v1.0.0
+    created: "2026-12-03T12:15:19.139717082Z"
+    description: A Helm chart for truvami shop-floor - Next.js app for tracking bags
+      and assets on the shop floor
+    digest: e15d3c10f5c85acb08edac83bd95d0b42e51c1555592b41bd843da6687c8e9c9
+    icon: https://raw.githubusercontent.com/truvami/helm/main/assets/icon.svg
+    name: truvami-shop-floor
+    type: application
+    urls:
+    - https://github.com/truvami/helm/releases/download/truvami-shop-floor-0.1.0/truvami-shop-floor-0.1.0.tgz
+    version: 0.1.0
   truvami-siren:
   - apiVersion: v2
     appVersion: v1.2.0
@@ -11813,4 +11826,17 @@ entries:
     urls:
     - https://github.com/truvami/helm/releases/download/truvami-stream-0.1.0/truvami-stream-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-10T13:22:36.354368847Z"
+  truvami-website:
+  - apiVersion: v2
+    appVersion: 008ba31413f5d88f99924e0db1f5f28ecf2c7ae3
+    created: "2026-12-03T12:15:19.352125648Z"
+    description: A Helm chart for the services behind the static truvami.com website
+      (lead form service)
+    digest: d849d796cfbc083eef0e3372690e77f97b29f24dfa19f64007d695cfff8956e6
+    icon: https://raw.githubusercontent.com/truvami/helm/main/assets/icon.svg
+    name: truvami-website
+    type: application
+    urls:
+    - https://github.com/truvami/helm/releases/download/truvami-website-0.1.0/truvami-website-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-03T12:15:19.352832751Z"
