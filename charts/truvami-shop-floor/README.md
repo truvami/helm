@@ -1,6 +1,6 @@
 # truvami-shop-floor
 
-![Version: 0.1.2](https://img.shields.io/badge/Version-0.1.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.0.0](https://img.shields.io/badge/AppVersion-v1.0.0-informational?style=flat-square)
+![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.0.0](https://img.shields.io/badge/AppVersion-v1.0.0-informational?style=flat-square)
 
 A Helm chart for truvami shop-floor - Next.js app for tracking bags and assets on the shop floor
 
@@ -14,7 +14,7 @@ A Helm chart for truvami shop-floor - Next.js app for tracking bags and assets o
 | autoscaling.minReplicas | int | `2` |  |
 | autoscaling.targetCPUUtilizationPercentage | int | `80` |  |
 | cacheSizeLimit | string | `"256Mi"` | Size limit of the emptyDir at /app/.next/cache (optimized brand images and prerender data; the image cache is capped at 100 MB by the app) |
-| config.apiUrl | string | `"https://api.truvami.com"` | Truvami API base URL (TRUVAMI_API_URL). The app sends the user's Keycloak access token to it. Must be https: the app refuses plain http in production, so the in-cluster API service cannot be used here. |
+| config.apiUrl | string | `"http://truvami-api:8080"` | Truvami API base URL (TRUVAMI_API_URL). The app sends the user's Keycloak access token to it. Defaults to the in-cluster API service. |
 | config.clientIp.header | string | `"cf-connecting-ip"` | Header that always carries the real client IP (AUTH_CLIENT_IP_HEADER). cf-connecting-ip is set by Cloudflare and can only be trusted while the ingress accepts traffic from Cloudflare alone. Without a CDN in front of ingress-nginx, use x-real-ip. |
 | config.clientIp.trustedProxies | list | `[]` | IPs/CIDRs of the proxies that append X-Forwarded-For (AUTH_TRUSTED_PROXIES). Only used when header is empty. |
 | config.keycloak.clientId | string | `"truvami-shop-floor"` | Confidential OIDC client (KEYCLOAK_CLIENT_ID). Its secret comes from secrets.keycloakClientSecret or existingSecret. |
@@ -43,7 +43,8 @@ A Helm chart for truvami shop-floor - Next.js app for tracking bags and assets o
 | livenessProbe.periodSeconds | int | `10` |  |
 | livenessProbe.timeoutSeconds | int | `3` |  |
 | nameOverride | string | `""` |  |
-| networkPolicy.enabled | bool | `false` | Restrict traffic to the app port to the ingress controller and outbound traffic to DNS and HTTPS (Keycloak, Truvami API) |
+| networkPolicy.apiPeers | list | `[{"podSelector":{"matchLabels":{"app.kubernetes.io/name":"truvami-api"}}}]` | Destinations allowed on the port of config.apiUrl, unless it is 443 (open to any destination). The port must also be the API container port, because NetworkPolicies see pod ports, not Service ports. Set to [] to allow any destination, or add a namespaceSelector if the API runs in another namespace. |
+| networkPolicy.enabled | bool | `false` | Restrict traffic to the app port to the ingress controller and outbound traffic to DNS, HTTPS (Keycloak) and the Truvami API |
 | networkPolicy.ingressPeers | list | `[{"namespaceSelector":{"matchLabels":{"kubernetes.io/metadata.name":"ingress-nginx"}}}]` | Sources allowed to reach the app port. Set to [] to allow any source. |
 | nodeSelector | object | `{}` |  |
 | pdb.enabled | bool | `true` |  |

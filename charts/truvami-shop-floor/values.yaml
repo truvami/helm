@@ -14,9 +14,8 @@ config:
     clientId: truvami-shop-floor
 
   # -- Truvami API base URL (TRUVAMI_API_URL). The app sends the user's Keycloak
-  # access token to it. Must be https: the app refuses plain http in production,
-  # so the in-cluster API service cannot be used here.
-  apiUrl: "https://api.truvami.com"
+  # access token to it. Defaults to the in-cluster API service.
+  apiUrl: "http://truvami-api:8080"
 
   # How the login rate limit finds the client IP. The app refuses to start
   # without one of the two.
@@ -162,13 +161,21 @@ ingress:
 
 networkPolicy:
   # -- Restrict traffic to the app port to the ingress controller and outbound
-  # traffic to DNS and HTTPS (Keycloak, Truvami API)
+  # traffic to DNS, HTTPS (Keycloak) and the Truvami API
   enabled: false
   # -- Sources allowed to reach the app port. Set to [] to allow any source.
   ingressPeers:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: ingress-nginx
+  # -- Destinations allowed on the port of config.apiUrl, unless it is 443 (open
+  # to any destination). The port must also be the API container port, because
+  # NetworkPolicies see pod ports, not Service ports. Set to [] to allow any
+  # destination, or add a namespaceSelector if the API runs in another namespace.
+  apiPeers:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: truvami-api
 
 volumes: []
 volumeMounts: []

@@ -29,9 +29,18 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    # Allow HTTPS outbound (Keycloak, Truvami API)
+    # Allow HTTPS outbound (Keycloak, and an https Truvami API on 443)
     - to: []
       ports:
         - protocol: TCP
           port: 443
+    {{- $apiPort := include "truvami-shop-floor.apiPort" . }}
+    {{- if ne $apiPort "443" }}
+    # Allow the Truvami API ({{ .Values.config.apiUrl }})
+    - to:
+        {{- toYaml (.Values.networkPolicy.apiPeers | default list) | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ $apiPort }}
+    {{- end }}
 {{- end }}

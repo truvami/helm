@@ -103,11 +103,14 @@ probes and fail every sign-in.
 {{- if not $url }}
 {{- fail "config.url is empty and ingress.hosts has no host; set the public https origin of the app" }}
 {{- end }}
-# {{- range $key, $value := dict "config.url" $url "config.keycloak.issuer" .Values.config.keycloak.issuer "config.apiUrl" .Values.config.apiUrl }}
-# {{- if not (hasPrefix "https://" (default "" $value)) }}
-# {{- fail (printf "%s must be an https URL (the app refuses anything else in production), got %q" $key $value) }}
-# {{- end }}
-# {{- end }}
+{{- range $key, $value := dict "config.url" $url "config.keycloak.issuer" .Values.config.keycloak.issuer }}
+{{- if not (hasPrefix "https://" (default "" $value)) }}
+{{- fail (printf "%s must be an https URL (the app refuses anything else in production), got %q" $key $value) }}
+{{- end }}
+{{- end }}
+{{- if not (regexMatch "^https?://[^/?#]+" (default "" .Values.config.apiUrl)) }}
+{{- fail (printf "config.apiUrl must be an http or https URL, got %q" .Values.config.apiUrl) }}
+{{- end }}
 {{- if not .Values.config.keycloak.clientId }}
 {{- fail "config.keycloak.clientId is required" }}
 {{- end }}
@@ -121,4 +124,18 @@ probes and fail every sign-in.
 {{- if and (not .Values.existingSecret) .Values.secrets.betterAuthSecret (lt (len .Values.secrets.betterAuthSecret) 32) }}
 {{- fail "secrets.betterAuthSecret must be at least 32 characters (openssl rand -base64 32)" }}
 {{- end }}
+{{- end }}
+
+{{/*
+TCP port of config.apiUrl: the explicit port, else 443 for https and 80 for http.
+*/}}
+{{- define "truvami-shop-floor.apiPort" -}}
+{{- $url := urlParse .Values.config.apiUrl -}}
+{{- if regexMatch ":[0-9]+$" $url.host -}}
+{{- regexFind "[0-9]+$" $url.host -}}
+{{- else if eq $url.scheme "https" -}}
+443
+{{- else -}}
+80
+{{- end -}}
 {{- end }}

@@ -34,3 +34,47 @@ tests:
       - equal:
           path: spec.ingress[0].ports[0].port
           value: http
+
+  - it: allows the in-cluster API port only to the API pods
+    template: templates/networkpolicy.yaml
+    set:
+      networkPolicy.enabled: true
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 3
+      - equal:
+          path: spec.egress[2]
+          value:
+            to:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: truvami-api
+            ports:
+              - protocol: TCP
+                port: 8080
+
+  - it: uses port 80 for an http API URL without a port, to any destination when apiPeers is empty
+    template: templates/networkpolicy.yaml
+    set:
+      networkPolicy.enabled: true
+      networkPolicy.apiPeers: []
+      config.apiUrl: http://truvami-api.truvami.svc.cluster.local/
+    asserts:
+      - equal:
+          path: spec.egress[2]
+          value:
+            to: []
+            ports:
+              - protocol: TCP
+                port: 80
+
+  - it: adds no API rule for an https API URL on 443
+    template: templates/networkpolicy.yaml
+    set:
+      networkPolicy.enabled: true
+      config.apiUrl: https://api.truvami.com
+    asserts:
+      - lengthEqual:
+          path: spec.egress
+          count: 2

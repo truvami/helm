@@ -120,13 +120,13 @@ tests:
       - failedTemplate:
           errorPattern: "config.url must be an https URL"
 
-  - it: fails when the API URL is not https
+  - it: fails when the API URL has no http or https scheme
     template: templates/deployment.yaml
     set:
-      config.apiUrl: http://truvami-stack-truvami-api:8888
+      config.apiUrl: truvami-api:8080
     asserts:
       - failedTemplate:
-          errorPattern: "config.apiUrl must be an https URL"
+          errorPattern: "config.apiUrl must be an http or https URL"
 
   - it: fails without a public URL or ingress host
     template: templates/deployment.yaml
