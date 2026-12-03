@@ -1,0 +1,162 @@
+# The website itself is static (GitHub Pages). This chart runs the services next
+# to it, each image built from truvami/website (Dockerfile targets) and tagged
+# with the commit SHA.
+#
+# Not included yet: the Keystatic CMS (image target "cms"). It trusts the
+# X-Forwarded-Email header for commit authorship and pushes to main, so it can
+# only be deployed behind the Keycloak login.
+
+# Lead form service (services/leads). The website's contact and download forms
+# post to it from the visitor's browser; it stores the requests in Pipedrive.
+# Routes match the last path segment, so it can sit behind any path prefix:
+#   POST …/lead    GET …/health
+leads:
+  # -- Deploy the lead service
+  enabled: true
+
+  # -- Number of replicas. The rate limit is kept per process, so each replica
+  # allows a visitor its own quota.
+  replicaCount: 1
+
+  image:
+    # -- Image repository
+    repository: ghcr.io/truvami/website-leads
+    # -- Image pull policy
+    pullPolicy: Always
+    # -- Overrides the image tag (a truvami/website commit SHA) whose default is the chart appVersion.
+    tag: ""
+
+  config:
+    # -- The website (SITE_URL). Thank-you redirects go here; with allowedOrigins
+    # empty, it and its www form are the only origins that may post.
+    siteUrl: "https://truvami.com"
+    # -- Origins that may post the form (ALLOWED_ORIGINS), exact scheme and host.
+    # Empty: siteUrl and its www form. List the test address here while the site
+    # runs on one.
+    allowedOrigins: []
+    # -- Reverse proxies in front that append X-Forwarded-For (TRUSTED_PROXIES).
+    # The rate limit counts the address the outermost of them saw: 2 = Cloudflare
+    # in front of ingress-nginx, 1 = ingress-nginx alone, 0 = none.
+    trustedProxies: 2
+    pipedrive:
+      # -- Pipedrive subdomain (PIPEDRIVE_DOMAIN), e.g. "truvami". Empty: api.pipedrive.com
+      domain: ""
+      # -- Id of the Pipedrive user that owns new leads (PIPEDRIVE_OWNER_ID)
+      ownerId: ""
+
+  # Secret values, rendered into a Secret owned by the chart. Leave them empty and
+  # set existingSecret to manage the Secret outside the chart.
+  secrets:
+    # -- Pipedrive API token (PIPEDRIVE_API_TOKEN) of a user that may create
+    # persons, organizations and leads. Required: without it the pod does not
+    # start (the service would answer 503 to every lead).
+    pipedriveApiToken: ""
+    # -- Cloudflare Turnstile secret (TURNSTILE_SECRET_KEY). Optional. Set it only
+    # together with the site key in the website build (PUBLIC_TURNSTILE_SITE_KEY):
+    # with it, every request without a captcha token is refused.
+    turnstileSecretKey: ""
+
+  # -- Name of an existing Secret holding the keys below. When set, the chart
+  # creates no Secret and ignores leads.secrets.
+  existingSecret: ""
+  existingSecretKeys:
+    # -- Key in existingSecret holding PIPEDRIVE_API_TOKEN (required)
+    pipedriveApiToken: PIPEDRIVE_API_TOKEN
+    # -- Key in existingSecret holding TURNSTILE_SECRET_KEY (optional)
+    turnstileSecretKey: TURNSTILE_SECRET_KEY
+
+  # -- Additional environment variables for the container
+  extraEnv: []
+
+  podAnnotations: {}
+  podLabels: {}
+
+  podSecurityContext: {}
+
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+
+  service:
+    type: ClusterIP
+    # -- Service port (the container listens on 8787)
+    port: 8787
+
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 3
+
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+
+  resources:
+    limits:
+      cpu: 200m
+      memory: 192Mi
+      ephemeral-storage: 256Mi
+    requests:
+      cpu: 50m
+      memory: 96Mi
+      ephemeral-storage: 128Mi
+
+  # The public address of this service is the website build's PUBLIC_LEAD_ENDPOINT
+  # (repository variable LEAD_ENDPOINT), e.g. https://api.truvami.com/website.
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    hosts:
+      - host: api.truvami.com
+        paths:
+          - path: /website
+            pathType: Prefix
+    tls: []
+
+  networkPolicy:
+    # -- Restrict traffic to the service port to the ingress controller and
+    # outbound traffic to DNS and HTTPS (Pipedrive, Cloudflare Turnstile)
+    enabled: false
+    # -- Sources allowed to reach the service port. Set to [] to allow any source.
+    ingressPeers:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: ingress-nginx
+
+  pdb:
+    enabled: false
+    minAvailable: 1
+    # maxUnavailable: 1
+
+  volumes: []
+  volumeMounts: []
+
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# -- Pull secrets for the private truvami/website images on ghcr.io
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  # -- Mount the service account token. The services never call the Kubernetes API.
+  automount: false
+  annotations: {}
+  name: ""

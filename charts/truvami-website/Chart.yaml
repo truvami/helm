@@ -1,0 +1,11 @@
+apiVersion: v2
+name: truvami-website
+description: A Helm chart for the services behind the static truvami.com website (lead form service)
+icon: https://raw.githubusercontent.com/truvami/helm/main/assets/icon.svg
+
+type: application
+
+version: 0.1.0
+
+# Commit of truvami/website: CI tags the service images with the full commit SHA.
+appVersion: "008ba31413f5d88f99924e0db1f5f28ecf2c7ae3"

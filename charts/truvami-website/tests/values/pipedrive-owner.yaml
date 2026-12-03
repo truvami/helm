@@ -1,0 +1,5 @@
+leads:
+  config:
+    pipedrive:
+      domain: truvami
+      ownerId: 23456789

@@ -1,0 +1,36 @@
+suite: ingress and network policy
+templates:
+  - templates/ingress.yaml
+  - templates/networkpolicy.yaml
+release:
+  name: sf
+tests:
+  - it: routes the host to the service with the nginx limits the app needs
+    template: templates/ingress.yaml
+    set:
+      ingress.enabled: true
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: shop-floor.truvami.com
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service
+          value:
+            name: sf-truvami-shop-floor
+            port:
+              number: 3000
+      - equal:
+          path: metadata.annotations["nginx.ingress.kubernetes.io/proxy-body-size"]
+          value: 10m
+
+  - it: allows the app port only from the ingress controller namespace
+    template: templates/networkpolicy.yaml
+    set:
+      networkPolicy.enabled: true
+    asserts:
+      - equal:
+          path: spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"]
+          value: ingress-nginx
+      - equal:
+          path: spec.ingress[0].ports[0].port
+          value: http

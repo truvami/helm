@@ -1,0 +1,23 @@
+{{- if .Values.leads.enabled }}
+{{- $ownerId := .Values.leads.config.pipedrive.ownerId }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "truvami-website.leads.fullname" . }}
+  labels:
+    {{- include "truvami-website.leads.labels" . | nindent 4 }}
+data:
+  PORT: "8787"
+  SITE_URL: {{ .Values.leads.config.siteUrl | trimSuffix "/" | quote }}
+  TRUSTED_PROXIES: {{ .Values.leads.config.trustedProxies | toString | quote }}
+  {{- with .Values.leads.config.allowedOrigins }}
+  ALLOWED_ORIGINS: {{ join "," . | quote }}
+  {{- end }}
+  {{- with .Values.leads.config.pipedrive.domain }}
+  PIPEDRIVE_DOMAIN: {{ . | quote }}
+  {{- end }}
+  {{- if $ownerId }}
+  {{- /* Numbers in values are floats: print large ids without an exponent. */}}
+  PIPEDRIVE_OWNER_ID: {{ (kindIs "float64" $ownerId | ternary ($ownerId | int64) $ownerId) | toString | quote }}
+  {{- end }}
+{{- end }}

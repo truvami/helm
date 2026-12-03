@@ -1,0 +1,103 @@
+suite: leads deployment
+templates:
+  - templates/leads-deployment.yaml
+  - templates/leads-configmap.yaml
+  - templates/leads-secret.yaml
+release:
+  name: web
+tests:
+  - it: renders the hardened lead service from the chart appVersion
+    template: templates/leads-deployment.yaml
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: web-truvami-website-leads
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/truvami/website-leads:008ba31413f5d88f99924e0db1f5f28ecf2c7ae3
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8787
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /health
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+
+  - it: selects its pods by component, so other services can join the chart
+    template: templates/leads-deployment.yaml
+    asserts:
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: truvami-website
+            app.kubernetes.io/instance: web
+            app.kubernetes.io/component: leads
+
+  - it: requires the Pipedrive token and treats the captcha secret as optional
+    template: templates/leads-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PIPEDRIVE_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: web-truvami-website-leads
+                key: PIPEDRIVE_API_TOKEN
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TURNSTILE_SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: web-truvami-website-leads
+                key: TURNSTILE_SECRET_KEY
+                optional: true
+
+  - it: reads the secrets from existingSecret with its own keys
+    template: templates/leads-deployment.yaml
+    set:
+      leads.existingSecret: website-leads
+      leads.existingSecretKeys.pipedriveApiToken: pipedrive-token
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: PIPEDRIVE_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: website-leads
+                key: pipedrive-token
+      - notExists:
+          path: spec.template.metadata.annotations["checksum/secret"]
+
+  - it: fails on a trusted proxy count that is not a whole number
+    template: templates/leads-deployment.yaml
+    set:
+      leads.config.trustedProxies: two
+    asserts:
+      - failedTemplate:
+          errorPattern: "leads.config.trustedProxies must be a whole number"
+
+  - it: fails on an allowed origin with a path
+    template: templates/leads-deployment.yaml
+    set:
+      leads.config.allowedOrigins:
+        - https://truvami.com/
+    asserts:
+      - failedTemplate:
+          errorPattern: "leads.config.allowedOrigins entries are origins"
+
+  - it: renders nothing when the lead service is disabled
+    set:
+      leads.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

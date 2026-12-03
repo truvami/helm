@@ -1,0 +1,58 @@
+suite: configmap
+templates:
+  - templates/configmap.yaml
+release:
+  name: sf
+tests:
+  - it: derives BETTER_AUTH_URL from the first ingress host
+    asserts:
+      - equal:
+          path: data.BETTER_AUTH_URL
+          value: https://shop-floor.truvami.com
+      - equal:
+          path: data.KEYCLOAK_ISSUER
+          value: https://sso.sbcdc.ch/auth/realms/truvami
+      - equal:
+          path: data.KEYCLOAK_CLIENT_ID
+          value: truvami-shop-floor
+      - equal:
+          path: data.TRUVAMI_API_URL
+          value: https://api.truvami.com
+      - equal:
+          path: data.AUTH_CLIENT_IP_HEADER
+          value: cf-connecting-ip
+      - notExists:
+          path: data.AUTH_TRUSTED_PROXIES
+
+  - it: prefers config.url and strips trailing slashes
+    set:
+      config.url: https://floor.example.com/
+      config.apiUrl: https://api.dev.truvami.com/
+    asserts:
+      - equal:
+          path: data.BETTER_AUTH_URL
+          value: https://floor.example.com
+      - equal:
+          path: data.TRUVAMI_API_URL
+          value: https://api.dev.truvami.com
+
+  - it: passes trusted proxies instead of a header
+    set:
+      config.clientIp.header: ""
+      config.clientIp.trustedProxies:
+        - 10.0.0.0/8
+        - 192.168.1.10
+    asserts:
+      - equal:
+          path: data.AUTH_TRUSTED_PROXIES
+          value: 10.0.0.0/8,192.168.1.10
+      - notExists:
+          path: data.AUTH_CLIENT_IP_HEADER
+
+  - it: lower-cases the client IP header
+    set:
+      config.clientIp.header: X-Real-IP
+    asserts:
+      - equal:
+          path: data.AUTH_CLIENT_IP_HEADER
+          value: x-real-ip
