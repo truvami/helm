@@ -3306,6 +3306,18 @@ entries:
   truvami-shop-floor:
   - apiVersion: v2
     appVersion: v1.0.0
+    created: "2026-12-03T12:46:20.392489029Z"
+    description: A Helm chart for truvami shop-floor - Next.js app for tracking bags
+      and assets on the shop floor
+    digest: 3aeefe8dfad6f57ec179a7dcdbec2cbe9a300df048a36a22ba98696acea34981
+    icon: https://raw.githubusercontent.com/truvami/helm/main/assets/icon.svg
+    name: truvami-shop-floor
+    type: application
+    urls:
+    - https://github.com/truvami/helm/releases/download/truvami-shop-floor-0.1.1/truvami-shop-floor-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: v1.0.0
     created: "2026-12-03T12:15:19.139717082Z"
     description: A Helm chart for truvami shop-floor - Next.js app for tracking bags
       and assets on the shop floor
@@ -11839,4 +11851,4 @@ entries:
     urls:
     - https://github.com/truvami/helm/releases/download/truvami-website-0.1.0/truvami-website-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-03T12:15:19.352832751Z"
+generated: "2026-12-03T12:46:20.393058265Z"
