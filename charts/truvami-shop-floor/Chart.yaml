@@ -1,0 +1,10 @@
+apiVersion: v2
+name: truvami-shop-floor
+description: A Helm chart for truvami shop-floor - Next.js app for tracking bags and assets on the shop floor
+icon: https://raw.githubusercontent.com/truvami/helm/main/assets/icon.svg
+
+type: application
+
+version: 0.1.0
+
+appVersion: "v1.0.0"

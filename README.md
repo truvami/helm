@@ -12,8 +12,10 @@ charts/
 ├── truvami-decoder/      # Data decoder service
 ├── truvami-gateway/      # Gateway service
 ├── truvami-pulse/        # Configuration campaign execution service
+├── truvami-shop-floor/   # Shop-floor app (Next.js) for bags and assets
 ├── truvami-siren/        # Alert service
 ├── truvami-monitoring/   # Monitoring stack (Prometheus, Grafana, AlertManager)
+├── truvami-website/      # Services behind the static truvami.com website (lead form)
 └── truvami-stack/        # Umbrella chart for complete deployment
 ```
 

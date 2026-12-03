@@ -1,0 +1,15 @@
+suite: pod disruption budget
+templates:
+  - templates/pdb.yaml
+release:
+  name: sf
+tests:
+  - it: lets at most one replica go at a time by default
+    asserts:
+      - isKind:
+          of: PodDisruptionBudget
+      - equal:
+          path: spec.maxUnavailable
+          value: 1
+      - notExists:
+          path: spec.minAvailable

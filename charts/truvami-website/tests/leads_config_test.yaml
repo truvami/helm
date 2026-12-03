@@ -1,0 +1,66 @@
+suite: leads configuration
+templates:
+  - templates/leads-configmap.yaml
+  - templates/leads-secret.yaml
+release:
+  name: web
+tests:
+  - it: configures the service for Cloudflare in front of ingress-nginx
+    template: templates/leads-configmap.yaml
+    asserts:
+      - equal:
+          path: data
+          value:
+            PORT: "8787"
+            SITE_URL: https://truvami.com
+            TRUSTED_PROXIES: "2"
+
+  - it: joins the allowed origins
+    template: templates/leads-configmap.yaml
+    set:
+      leads.config.allowedOrigins:
+        - https://test.truvami.com
+        - https://truvami.com
+    asserts:
+      - equal:
+          path: data.ALLOWED_ORIGINS
+          value: https://test.truvami.com,https://truvami.com
+
+  - it: keeps a trusted proxy count of 0
+    template: templates/leads-configmap.yaml
+    set:
+      leads.config.trustedProxies: 0
+    asserts:
+      - equal:
+          path: data.TRUSTED_PROXIES
+          value: "0"
+
+  - it: prints a Pipedrive owner id from a values file without an exponent
+    template: templates/leads-configmap.yaml
+    values:
+      - values/pipedrive-owner.yaml
+    asserts:
+      - equal:
+          path: data.PIPEDRIVE_OWNER_ID
+          value: "23456789"
+      - equal:
+          path: data.PIPEDRIVE_DOMAIN
+          value: truvami
+
+  - it: stores only the secret values that are set
+    template: templates/leads-secret.yaml
+    set:
+      leads.secrets.pipedriveApiToken: token
+    asserts:
+      - equal:
+          path: data
+          value:
+            PIPEDRIVE_API_TOKEN: dG9rZW4=
+
+  - it: is not rendered with existingSecret
+    template: templates/leads-secret.yaml
+    set:
+      leads.existingSecret: website-leads
+    asserts:
+      - hasDocuments:
+          count: 0

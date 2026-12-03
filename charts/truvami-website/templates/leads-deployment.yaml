@@ -1,0 +1,100 @@
+{{- if .Values.leads.enabled }}
+{{- include "truvami-website.leads.validate" . -}}
+{{- $leads := .Values.leads }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "truvami-website.leads.fullname" . }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    {{- include "truvami-website.leads.labels" . | nindent 4 }}
+spec:
+  replicas: {{ $leads.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "truvami-website.leads.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/leads-configmap.yaml") . | sha256sum }}
+        {{- if not $leads.existingSecret }}
+        checksum/secret: {{ include (print $.Template.BasePath "/leads-secret.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with $leads.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "truvami-website.leads.labels" . | nindent 8 }}
+        {{- with $leads.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "truvami-website.serviceAccountName" . }}
+      automountServiceAccountToken: {{ .Values.serviceAccount.automount }}
+      {{- $defaultPodSecCtx := dict "runAsNonRoot" true }}
+      {{- $podSecCtx := mustMergeOverwrite $defaultPodSecCtx ($leads.podSecurityContext | default dict) }}
+      securityContext:
+        {{- toYaml $podSecCtx | nindent 8 }}
+      containers:
+        - name: leads
+          {{- $defaultSecCtx := dict "allowPrivilegeEscalation" false "readOnlyRootFilesystem" true "runAsNonRoot" true "runAsUser" 65534 "runAsGroup" 65534 "capabilities" (dict "drop" (list "ALL")) "seccompProfile" (dict "type" "RuntimeDefault") }}
+          {{- $secCtx := mustMergeOverwrite $defaultSecCtx ($leads.securityContext | default dict) }}
+          securityContext:
+            {{- toYaml $secCtx | nindent 12 }}
+          image: "{{ $leads.image.repository }}:{{ $leads.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ $leads.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8787
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ include "truvami-website.leads.fullname" . }}
+          env:
+            - name: PIPEDRIVE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "truvami-website.leads.secretName" . | quote }}
+                  key: {{ include "truvami-website.leads.secretKey" (dict "root" . "value" "pipedriveApiToken" "env" "PIPEDRIVE_API_TOKEN") | quote }}
+            - name: TURNSTILE_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "truvami-website.leads.secretName" . | quote }}
+                  key: {{ include "truvami-website.leads.secretKey" (dict "root" . "value" "turnstileSecretKey" "env" "TURNSTILE_SECRET_KEY") | quote }}
+                  # The captcha is optional: without the key it is not checked.
+                  optional: true
+            {{- with $leads.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            {{- toYaml $leads.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml $leads.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml $leads.resources | nindent 12 }}
+          {{- with $leads.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with $leads.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $leads.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $leads.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $leads.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

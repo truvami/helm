@@ -1,0 +1,35 @@
+truvami-website has been deployed.
+{{- if .Values.leads.enabled }}
+{{- $leads := .Values.leads }}
+
+Lead service (Pipedrive)
+  Service:  {{ include "truvami-website.leads.fullname" . }}:{{ $leads.service.port }} (POST …/lead, GET …/health)
+{{- if $leads.ingress.enabled }}
+{{- with (index $leads.ingress.hosts 0) }}
+  Public:   https://{{ .host }}{{ (index .paths 0).path | trimSuffix "/" }}
+            Set this as LEAD_ENDPOINT in the truvami/website repository variables.
+{{- end }}
+{{- end }}
+  Origins:  {{ if $leads.config.allowedOrigins }}{{ join ", " $leads.config.allowedOrigins }}{{ else }}{{ $leads.config.siteUrl | trimSuffix "/" }} and its www form{{ end }}
+  Proxies:  {{ $leads.config.trustedProxies }} trusted X-Forwarded-For hop(s) for the rate limit
+{{- if and (not $leads.existingSecret) (not $leads.secrets.pipedriveApiToken) }}
+
+WARNING: leads.secrets.pipedriveApiToken is empty and no leads.existingSecret is set.
+  The lead service will not start until the Pipedrive token is provided.
+{{- end }}
+{{- if and (not $leads.existingSecret) (not $leads.secrets.turnstileSecretKey) }}
+
+Captcha (Turnstile) is off. If the website is built with PUBLIC_TURNSTILE_SITE_KEY,
+set leads.secrets.turnstileSecretKey as well: set both or neither.
+{{- end }}
+{{- if not .Values.imagePullSecrets }}
+
+NOTE: {{ $leads.image.repository }} is a private image. Set imagePullSecrets
+  unless the nodes can already pull from that registry.
+{{- end }}
+
+Outbound traffic needed: api.pipedrive.com{{ with $leads.config.pipedrive.domain }}, {{ . }}.pipedrive.com{{ end }}, challenges.cloudflare.com (captcha).
+{{- else }}
+
+No services are enabled (leads.enabled=false).
+{{- end }}

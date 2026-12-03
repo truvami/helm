@@ -1,0 +1,28 @@
+{{- if and .Values.leads.enabled .Values.leads.pdb.enabled }}
+{{- $minAvailable := .Values.leads.pdb.minAvailable }}
+{{- $maxUnavailable := .Values.leads.pdb.maxUnavailable }}
+{{- $hasMin := not (kindIs "invalid" $minAvailable) }}
+{{- $hasMax := not (kindIs "invalid" $maxUnavailable) }}
+{{- if and $hasMin $hasMax }}
+{{- fail "leads.pdb.minAvailable and pdb.maxUnavailable are mutually exclusive; set one and null out the other" }}
+{{- end }}
+{{- if not (or $hasMin $hasMax) }}
+{{- fail "leads.pdb.enabled=true requires either pdb.minAvailable or pdb.maxUnavailable" }}
+{{- end }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "truvami-website.leads.fullname" . }}
+  labels:
+    {{- include "truvami-website.leads.labels" . | nindent 4 }}
+spec:
+  {{- if $hasMin }}
+  minAvailable: {{ $minAvailable }}
+  {{- end }}
+  {{- if $hasMax }}
+  maxUnavailable: {{ $maxUnavailable }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "truvami-website.leads.selectorLabels" . | nindent 6 }}
+{{- end }}
