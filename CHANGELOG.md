@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
+- Update CHANGELOG.md [skip ci] by @michaelbeutler
 
 ### Features
 - Added migrateTimeout to `api` by @niko-kriznik-globtim
@@ -144,6 +145,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Kafka access for LTE Cat 1 downlinks (#86) by @StefanSmile in [#86](https://github.com/truvami/helm/pull/86)
 - Add truvami-website and truvami-shop-floor charts by @michaelbeutler
 - Add truvami-website and truvami-shop-floor charts (#87) by @michaelbeutler in [#87](https://github.com/truvami/helm/pull/87)
+- Support the fleet module by @michaelbeutler
+- Support the fleet module (#88) by @michaelbeutler in [#88](https://github.com/truvami/helm/pull/88)
 
 ### Fixes
 - Improve formatting of alert descriptions to show values with two decimal places by @michaelbeutler
