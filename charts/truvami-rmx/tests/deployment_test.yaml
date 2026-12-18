@@ -8,3 +8,34 @@ tests:
           of: Deployment
       - exists:
           path: spec.template.spec.containers[0].image
+
+  - it: should add extraEnv after the built-in variables
+    set:
+      keycloak.existingSecret: kc
+      extraEnv:
+        - name: APP_MODULES
+          value: fleet
+        - name: FLEET_JOB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: truvami-fleet
+              key: job-token
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: KEYCLOAK_CLIENT_SECRET
+          any: true
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_MODULES
+            value: fleet
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: FLEET_JOB_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: truvami-fleet
+                key: job-token

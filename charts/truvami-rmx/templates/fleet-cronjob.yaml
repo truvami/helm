@@ -1,0 +1,81 @@
+{{- if .Values.fleetJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  # CronJob names are limited to 52 characters.
+  name: {{ include "truvami-rmx.fullname" . | trunc 42 | trimSuffix "-" }}-fleet-run
+  labels:
+    {{- include "truvami-rmx.labels" . | nindent 4 }}
+    app.kubernetes.io/component: fleet-run
+spec:
+  schedule: {{ .Values.fleetJob.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ .Values.fleetJob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.fleetJob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: {{ .Values.fleetJob.activeDeadlineSeconds }}
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            # Not the selector labels, which the Service, PDB and HPA of the app match.
+            app.kubernetes.io/name: {{ include "truvami-rmx.name" . | trunc 53 | trimSuffix "-" }}-fleet-run
+            app.kubernetes.io/instance: {{ .Release.Name }}
+            {{- with .Values.fleetJob.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: run
+              image: "{{ .Values.fleetJob.image.repository }}:{{ .Values.fleetJob.image.tag }}"
+              imagePullPolicy: {{ .Values.fleetJob.image.pullPolicy }}
+              command: ["curl"]
+              args:
+                - -fsS
+                - --max-time
+                - {{ sub (int .Values.fleetJob.activeDeadlineSeconds) 10 | quote }}
+                - -X
+                - POST
+                - -H
+                - "Authorization: Bearer $(FLEET_JOB_TOKEN)"
+                - http://{{ include "truvami-rmx.fullname" . }}:{{ .Values.service.port }}/api/jobs/fleet/run
+              env:
+                - name: FLEET_JOB_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ required "fleetJob.existingSecret is required when fleetJob.enabled is true" .Values.fleetJob.existingSecret }}
+                      key: {{ .Values.fleetJob.existingSecretKey }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                {{- toYaml .Values.fleetJob.resources | nindent 16 }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+{{- end }}

@@ -60,6 +60,38 @@ api:
   # Internal API URL (for container-to-container communication)
   internalUrl: "http://truvami-stack-truvami-api:8888"
 
+# -- Additional environment variables for the app container, for example APP_BRAND and APP_MODULES
+extraEnv: []
+
+# Scheduled sync of the fleet module
+fleetJob:
+  # -- Call the fleet job route on a schedule. The app also needs APP_MODULES, FLEET_API_KEYS and FLEET_JOB_TOKEN in extraEnv
+  enabled: false
+  # -- Cron schedule
+  schedule: "*/15 * * * *"
+  # -- Existing secret with the bearer token, the same one as FLEET_JOB_TOKEN of the app. Required when enabled
+  existingSecret: ""
+  # -- Key in existingSecret that holds the token
+  existingSecretKey: "job-token"
+  # -- Time limit of one run in seconds. The app stops a run by itself after 13 minutes
+  activeDeadlineSeconds: 840
+  # -- Number of successful job runs to keep
+  successfulJobsHistoryLimit: 3
+  # -- Number of failed job runs to keep
+  failedJobsHistoryLimit: 3
+  image:
+    repository: curlimages/curl
+    pullPolicy: IfNotPresent
+    tag: "8.24.0"
+  # -- Extra labels for the job pod, for example to match a network policy
+  podLabels: {}
+  resources:
+    limits:
+      memory: 64Mi
+    requests:
+      cpu: 10m
+      memory: 16Mi
+
 # OpenTelemetry Configuration
 openTelemetry:
   # -- REQUIRED: Tempo/OTEL endpoint for trace export
