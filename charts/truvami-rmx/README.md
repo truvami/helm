@@ -1,6 +1,6 @@
 # truvami-rmx
 
-![Version: 1.0.12](https://img.shields.io/badge/Version-1.0.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.8.0-rc13](https://img.shields.io/badge/AppVersion-v2.8.0--rc13-informational?style=flat-square)
+![Version: 1.1.0](https://img.shields.io/badge/Version-1.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.8.0-rc13](https://img.shields.io/badge/AppVersion-v2.8.0--rc13-informational?style=flat-square)
 
 Truvami RMX Dashboard Helm chart with Better Auth integration
 
@@ -22,6 +22,21 @@ Truvami RMX Dashboard Helm chart with Better Auth integration
 | database.existingSecret | string | `""` |  |
 | database.existingSecretKey | string | `"jdbc-uri"` |  |
 | database.url | string | `""` |  |
+| extraEnv | list | `[]` | Additional environment variables for the app container, for example APP_BRAND and APP_MODULES |
+| fleetJob.activeDeadlineSeconds | int | `840` | Time limit of one run in seconds. The app stops a run by itself after 13 minutes |
+| fleetJob.enabled | bool | `false` | Call the fleet job route on a schedule. The app also needs APP_MODULES, FLEET_API_KEYS and FLEET_JOB_TOKEN in extraEnv |
+| fleetJob.existingSecret | string | `""` | Existing secret with the bearer token, the same one as FLEET_JOB_TOKEN of the app. Required when enabled |
+| fleetJob.existingSecretKey | string | `"job-token"` | Key in existingSecret that holds the token |
+| fleetJob.failedJobsHistoryLimit | int | `3` | Number of failed job runs to keep |
+| fleetJob.image.pullPolicy | string | `"IfNotPresent"` |  |
+| fleetJob.image.repository | string | `"curlimages/curl"` |  |
+| fleetJob.image.tag | string | `"8.24.0"` |  |
+| fleetJob.podLabels | object | `{}` | Extra labels for the job pod, for example to match a network policy |
+| fleetJob.resources.limits.memory | string | `"64Mi"` |  |
+| fleetJob.resources.requests.cpu | string | `"10m"` |  |
+| fleetJob.resources.requests.memory | string | `"16Mi"` |  |
+| fleetJob.schedule | string | `"*/15 * * * *"` | Cron schedule |
+| fleetJob.successfulJobsHistoryLimit | int | `3` | Number of successful job runs to keep |
 | fullnameOverride | string | `""` |  |
 | hostAliases | list | `[]` |  |
 | image.pullPolicy | string | `"Always"` |  |
