@@ -1,0 +1,67 @@
+suite: fleet cronjob
+templates:
+  - templates/fleet-cronjob.yaml
+release:
+  name: truvami-fleet
+tests:
+  - it: should not render by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: should require the token secret
+    set:
+      fleetJob.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: fleetJob.existingSecret is required when fleetJob.enabled is true
+
+  - it: should call the service of the release with the token
+    set:
+      fullnameOverride: truvami-fleet
+      fleetJob.enabled: true
+      fleetJob.existingSecret: truvami-fleet
+    asserts:
+      - equal:
+          path: metadata.name
+          value: truvami-fleet-fleet-run
+      - equal:
+          path: spec.schedule
+          value: "*/15 * * * *"
+      - equal:
+          path: spec.concurrencyPolicy
+          value: Forbid
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          value:
+            - -fsS
+            - --max-time
+            - "830"
+            - -X
+            - POST
+            - -H
+            - "Authorization: Bearer $(FLEET_JOB_TOKEN)"
+            - http://truvami-fleet:3000/api/jobs/fleet/run
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].env[0].valueFrom.secretKeyRef
+          value:
+            name: truvami-fleet
+            key: job-token
+
+  - it: should not match the selector of the app and keep the name within 52 characters
+    set:
+      fullnameOverride: a-very-long-release-name-that-needs-to-be-shortened-for-it
+      fleetJob.enabled: true
+      fleetJob.existingSecret: truvami-fleet
+      fleetJob.podLabels:
+        egress: internal
+    asserts:
+      - matchRegex:
+          path: metadata.name
+          pattern: ^.{1,42}-fleet-run$
+      - equal:
+          path: spec.jobTemplate.spec.template.metadata.labels
+          value:
+            app.kubernetes.io/name: truvami-rmx-fleet-run
+            app.kubernetes.io/instance: truvami-fleet
+            egress: internal
