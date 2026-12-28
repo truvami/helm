@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update go version by @michaelbeutler
 - Migrate GitHub Pages to Actions-based deployment by @michaelbeutler
 - Migrate GitHub Pages to Actions-based deployment (#64) by @michaelbeutler in [#64](https://github.com/truvami/helm/pull/64)
+- Pin the Jsonnet tools and build them with Go 1.27 (#90) by @niko-kriznik-globtim in [#90](https://github.com/truvami/helm/pull/90)
 
 ### Documentation
 - Ran `helm-docs` by @niko-kriznik-globtim
@@ -83,6 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @StefanSmile
 - Update CHANGELOG.md [skip ci] by @StefanSmile
+- Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
 - Update CHANGELOG.md [skip ci] by @michaelbeutler
@@ -180,8 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Address review comments by @michaelbeutler
 
 ### New Contributors
+* @dependabot[bot] made their first contribution in [#89](https://github.com/truvami/helm/pull/89)
 * @github-actions[bot] made their first contribution
-* @dependabot[bot] made their first contribution
 
 ## [1.0.1-rc27] - 2025-11-20
 
