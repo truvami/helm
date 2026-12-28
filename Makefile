@@ -45,7 +45,7 @@ install-jsonnet: ## Install jsonnet and jsonnet-bundler
 		if command -v brew >/dev/null 2>&1; then \
 			brew install go-jsonnet; \
 		else \
-			go install github.com/google/go-jsonnet/cmd/jsonnet@latest; \
+			go install github.com/google/go-jsonnet/cmd/jsonnet@v0.22.0; \
 		fi; \
 	fi
 	@if ! command -v jb >/dev/null 2>&1; then \
@@ -53,7 +53,7 @@ install-jsonnet: ## Install jsonnet and jsonnet-bundler
 		if command -v brew >/dev/null 2>&1; then \
 			brew install jsonnet-bundler; \
 		else \
-			go install github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb@latest; \
+			go install github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb@v0.6.1; \
 		fi; \
 	fi
 	@echo "✅ Jsonnet tools installed"
