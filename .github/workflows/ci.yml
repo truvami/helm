@@ -289,7 +289,7 @@ jobs:
           fi
 
       - name: Generate diagrams
-        # if: steps.list-changed.outputs.changed == 'true'
+        if: steps.list-changed.outputs.changed == 'true'
         run: |
           mkdir -p diagrams
           while read -r chart; do
@@ -317,7 +317,7 @@ jobs:
           done < changed_charts.txt
 
       - name: Commit diagrams
-        # if: steps.list-changed.outputs.changed == 'true'
+        if: steps.list-changed.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -331,14 +331,14 @@ jobs:
           fi
 
       - name: Upload diagram artifacts
-        # if: steps.list-changed.outputs.changed == 'true'
+        if: steps.list-changed.outputs.changed == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: chart-diagrams
           path: diagrams
 
       - name: Create comparison comment
-        # if: steps.list-changed.outputs.changed == 'true'
+        if: steps.list-changed.outputs.changed == 'true'
         uses: actions/github-script@v9
         with:
           script: |
